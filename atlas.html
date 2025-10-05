@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Interactivo de Anatomía</title>
+    <style>
+        :root {
+            --color-principal: #007bff;
+            --color-secundario: #f8f9fa;
+            --color-texto: #333;
+            --color-fondo: #f0f4f7;
+            --color-acento: #28a745;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+        }
+
+        .contenedor {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            background-color: #fff;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- PORTADA Y TÍTULO --- */
+        #portada {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- MENÚ PRINCIPAL Y BOTONES --- */
+        .menu-principal {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .btn-interactivo {
+            background-color: var(--color-secundario);
+            border: 2px solid var(--color-principal);
+            color: var(--color-principal);
+            padding: 30px 20px;
+            width: 180px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-interactivo:hover {
+            background-color: var(--color-principal);
+            color: white;
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-interactivo .icono {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* --- SECCIONES DE CONTENIDO --- */
+        .seccion-contenido {
+            display: none;
+            padding: 30px 0;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        h2 {
+            color: var(--color-principal);
+            border-bottom: 3px solid var(--color-principal);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .navegacion-secciones {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .nav-button {
+            background-color: var(--color-principal);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-button:hover {
+            background-color: #0056b3;
+        }
+
+        .nav-button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .back-button {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background-color: #5a6268;
+        }
+
+        .progreso {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+
+        /* Estilos específicos de contenido */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #e9ecef;
+            color: var(--color-texto);
+        }
+        .imagen-contenido {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 ratio */
+            height: 0;
+            overflow: hidden;
+            max-width: 100%;
+            background: #000;
+            margin-top: 20px;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Referencias */
+        .referencia {
+            font-size: 0.8em;
+            color: #6c757d;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* Galería de imágenes */
+        .galeria {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .tarjeta-imagen {
+            width: 280px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .tarjeta-imagen:hover {
+            transform: translateY(-5px);
+        }
+        
+        .tarjeta-imagen img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .tarjeta-contenido {
+            padding: 15px;
+        }
+        
+        .tarjeta-contenido h4 {
+            margin-top: 0;
+            color: var(--color-principal);
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-principal {
+                gap: 10px;
+            }
+            
+            .btn-interactivo {
+                width: 150px;
+                padding: 20px 10px;
+            }
+            
+            .btn-interactivo .icono {
+                font-size: 2.5em;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .navegacion-secciones {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .tarjeta-imagen {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+
+        <section id="portada">
+            <h1>Atlas Interactivo de Anatomía</h1>
+            <p>Compendio digital de documentos y recursos multimedia para el estudio de la anatomía humana.</p>
+            <div class="menu-principal">
+                <div class="btn-interactivo" onclick="mostrarSeccion('terminos')">
+                    <span class="icono">📖</span>
+                    Términos de Anatomía
+                </div>
+                <div class="btn-interactivo" onclick="mostrarSeccion('cavidades')">
+                    <span class="icono">🫀</span>
+                    Esquema de Cavidades
+                </div>
+                <div class="btn-interactivo" onclick="mostrarSeccion('tejidos')">
+                    <span class="icono">📊</span>
+                    Cuadro de Tejidos
+                </div>
+                <div class="btn-interactivo" onclick="mostrarSeccion('video')">
+                    <span class="icono">▶️</span>
+                    Video Sistema Nervioso
+                </div>
+                <div class="btn-interactivo" onclick="mostrarSeccion('planos')">
+                    <span class="icono">📐</span>
+                    Dibujo de Planos
+                </div>
+                <div class="btn-interactivo" onclick="mostrarSeccion('referencias')">
+                    <span class="icono">📚</span>
+                    Bibliografía / Referencias
+                </div>
+            </div>
+        </section>
+
+        <section id="terminos" class="seccion-contenido">
+            <button class="back-button" onclick="mostrarSeccion('portada')">🔙 Menú Principal</button>
+            <h2>📖 Términos Anatómicos: Prefijos y Sufijos</h2>
+            <p>El lenguaje de la anatomía utiliza términos de origen griego y latino. Los prefijos indican <strong>ubicación, cantidad o dirección</strong>, y los sufijos expresan <strong>procesos o características</strong>.</p>
+
+            <h3>Prefijos con Ejemplos Visuales</h3>
+            
+            <div class="galeria">
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmljZXBzfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" alt="Músculo Bíceps">
+                    <div class="tarjeta-contenido">
+                        <h4>BI- (Dos)</h4>
+                        <p>Ejemplo: <strong>Bíceps</strong> (músculo con dos cabezas de origen).</p>
+                        <div class="referencia">Referencia: Páginas 433, 434</div>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8ZGVudGFsfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" alt="Dientes molares y distopalatina">
+                    <div class="tarjeta-contenido">
+                        <h4>DIS- (Separación/Dificultad)</h4>
+                        <p>Ejemplo: <strong>Distopalatina</strong> (fosa distante del centro y cerca del paladar, en dientes).</p>
+                        <div class="referencia">Referencia: Páginas 435, 436</div>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGlwJTIwanN8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="Articulación de cadera">
+                    <div class="tarjeta-contenido">
+                        <h4>EXTRA- (Fuera de)</h4>
+                        <p>Ejemplo: <strong>Extracapsulares</strong> (algo que está fuera de una cápsula, ej., articulación de cadera).</p>
+                        <div class="referencia">Referencia: Páginas 437, 438</div>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2t1bGx8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="Cráneo con Foramen Infraorbital">
+                    <div class="tarjeta-contenido">
+                        <h4>INFRA- (Debajo)</h4>
+                        <p>Ejemplo: <strong>Infraorbital</strong> (debajo de la órbita, como el foramen infraorbital en el cráneo).</p>
+                        <div class="referencia">Referencia: Páginas 439, 440</div>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1559757149-e4b8c8df7565?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8dmVydGVicmF8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="Discos Intervertebrales">
+                    <div class="tarjeta-contenido">
+                        <h4>INTER- (Entre)</h4>
+                        <p>Ejemplo: <strong>Intervertebral</strong> (entre las vértebras, como el disco intervertebral).</p>
+                        <div class="referencia">Referencia: Páginas 441, 442</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="progreso">Sección 1 de 6</div>
+            <div class="navegacion-secciones">
+                <button class="nav-button" disabled><span>◀</span> Anterior</button>
+                <button class="nav-button" onclick="mostrarSeccion('cavidades')">Siguiente <span>▶</span></button>
+            </div>
+        </section>
+
+        <section id="cavidades" class="seccion-contenido">
+            <button class="back-button" onclick="mostrarSeccion('portada')">🔙 Menú Principal</button>
+            <h2>🫀 Cavidades Corporales y Órganos</h2>
+            <p>Las cavidades cumplen la función esencial de <strong>protección y alojamiento</strong> de estructuras vitales. La división abdominal facilita la descripción clínica de síntomas.</p>
+
+            <img src="https://images.unsplash.com/photo-1559757149-0f3eb8e1df0d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Ym9keSUyMGNhdml0aWVzfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" alt="Cavidades corporales" class="imagen-contenido">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cavidad</th>
+                        <th>Órganos / Contenido Alojado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Craneal</strong></td>
+                        <td>Encéfalo, Meninges, Líquido cefalorraquídeo, Vasos sanguíneos, Nervios, Pares craneales</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Torácica</strong></td>
+                        <td>Corazón, Pulmones, Esófago, Tráquea, Timo, Ganglios linfáticos, Vasos sanguíneos y nervios. Está limitada por la caja torácica y el diafragma</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Abdominal</strong></td>
+                        <td>Estómago, Hígado, Vesícula biliar, Páncreas, Intestino grueso y delgado, Apéndice, Riñones, Bazo, Aorta abdominal, Vena Cava Inferior</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pélvica</strong></td>
+                        <td>Vejiga, Uretra, Uréteres, Recto, Colon, Útero, Trompas uterinas, Ovarios, Vagina (mujeres), Próstata y Vesículas seminales (hombres)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="progreso">Sección 2 de 6</div>
+            <div class="navegacion-secciones">
+                <button class="nav-button" onclick="mostrarSeccion('terminos')"><span>◀</span> Anterior</button>
+                <button class="nav-button" onclick="mostrarSeccion('tejidos')">Siguiente <span>▶</span></button>
+            </div>
+        </section>
+
+        <section id="tejidos" class="seccion-contenido">
+            <button class="back-button" onclick="mostrarSeccion('portada')">🔙 Menú Principal</button>
+            <h2>📊 Cuadro Comparativo de Tejidos Fundamentales</h2>
+            <p>El siguiente cuadro resume las características y funciones principales de los tejidos óseo, muscular y nervioso, esenciales para el soporte, movimiento y coordinación del organismo.</p>
+
+            <div class="galeria">
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1559757145-6c6d73c7f0e9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Ym9uZSUyMHRpc3N1ZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=500&q=60" alt="Tejido óseo">
+                    <div class="tarjeta-contenido">
+                        <h4>Tejido Óseo</h4>
+                        <p>Proporciona soporte y protección a órganos internos.</p>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bXVzY2xlJTIwdGlzc3VlfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60" alt="Tejido muscular">
+                    <div class="tarjeta-contenido">
+                        <h4>Tejido Muscular</h4>
+                        <p>Permite el movimiento y mantiene la postura.</p>
+                    </div>
+                </div>
+                
+                <div class="tarjeta-imagen">
+                    <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmVydmUlMjB0aXNzdWV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60" alt="Tejido nervioso">
+                    <div class="tarjeta-contenido">
+                        <h4>Tejido Nervioso</h4>
+                        <p>Coordina acciones y procesos vitales.</p>
+                    </div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo de Tejido</th>
+                        <th>Subcategorías / Componentes</th>
+                        <th>Funciones y Características Clave</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Tejido Óseo</strong></td>
+                        <td>
+                            <strong>Articulaciones</strong> (móviles, semimóviles, fijas)<br>
+                            <strong>Huesos del Cráneo, Tórax, Columna y Extremidades</strong><br>
+                            <strong>Esqueleto Axial y Apendicular</strong>
+                        </td>
+                        <td>
+                            Proporciona <strong>soporte y protección</strong> a órganos internos (cráneo protege el cerebro, tórax protege corazón y pulmones)<br>
+                            Permite el <strong>movimiento</strong> junto con los músculos (extremidades)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tejido Muscular</strong></td>
+                        <td>
+                            <strong>Esquelético</strong> (voluntario)<br>
+                            <strong>Cardíaco</strong> (involuntario, con discos intercalados)<br>
+                            <strong>Liso</strong> (involuntario, no estriado)
+                        </td>
+                        <td>
+                            <strong>Esquelético:</strong> Mueve huesos y mantiene la postura<br>
+                            <strong>Cardíaco:</strong> Bombea sangre<br>
+                            <strong>Liso:</strong> Genera movimientos de órganos internos (ej., digestión)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tejido Nervioso</strong></td>
+                        <td>
+                            <strong>Neuronas Sensoriales</strong> (aferentes), <strong>Motoras</strong> (eferentes), <strong>Interneuronas</strong><br>
+                            <strong>Cerebro, Cerebelo, Médula Espinal</strong><br>
+                            <strong>Nervios Craneales</strong> (12 pares)
+                        </td>
